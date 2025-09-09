@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单API连接测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .result { margin-top: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background-color: #f9f9f9; white-space: pre-wrap; font-family: monospace; }
+        .success { color: green; border-color: green; }
+        .error { color: red; border-color: red; }
+        button { padding: 8px 16px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        input, textarea { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h1>简单API连接测试</h1>
+    
+    <h2>测试步骤</h2>
+    <ol>
+        <li>确保后端服务器正在运行（http://localhost:3000）</li>
+        <li>点击下方按钮测试API连接</li>
+        <li>查看结果以确认连接是否正常</li>
+    </ol>
+    
+    <h2>测试按钮</h2>
+    <button onclick="testHealthEndpoint()">测试健康检查端点</button>
+    <button onclick="testLoginEndpoint()">测试登录端点</button>
+    <button onclick="testRegisterEndpoint()">测试注册端点</button>
+    
+    <h2>测试结果</h2>
+    <div id="result" class="result"></div>
+    
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api/v1';
+        
+        function showResult(message, isSuccess = true) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.className = 'result ' + (isSuccess ? 'success' : 'error');
+        }
+        
+        async function testHealthEndpoint() {
+            try {
+                showResult('正在测试健康检查端点...');
+                
+                const startTime = performance.now();
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const endTime = performance.now();
+                const responseTime = Math.round(endTime - startTime);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showResult(`请求成功！\n状态码: ${response.status}\n响应时间: ${responseTime}ms\n\n响应数据:\n${JSON.stringify(data, null, 2)}`);
+                } else {
+                    showResult(`请求失败！\n状态码: ${response.status}\n响应时间: ${responseTime}ms`, false);
+                }
+            } catch (error) {
+                showResult(`请求错误: ${error.message}`, false);
+            }
+        }
+        
+        async function testLoginEndpoint() {
+            try {
+                showResult('正在测试登录端点...');
+                
+                const startTime = performance.now();
+                const response = await fetch(`${API_BASE_URL}/users/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'demo',
+                        password: 'demo123'
+                    })
+                });
+                const endTime = performance.now();
+                const responseTime = Math.round(endTime - startTime);
+                
+                if (response.ok) {
+                    try {
+                        const data = await response.json();
+                        showResult(`请求成功！\n状态码: ${response.status}\n响应时间: ${responseTime}ms\n\n响应数据:\n${JSON.stringify(data, null, 2)}`);
+                    } catch (jsonError) {
+                        const text = await response.text();
+                        showResult(`请求成功但无法解析JSON响应！\n状态码: ${response.status}\n响应时间: ${responseTime}ms\n\n原始响应:\n${text}`);
+                    }
+                } else {
+                    showResult(`请求失败！\n状态码: ${response.status}\n响应时间: ${responseTime}ms`, false);
+                }
+            } catch (error) {
+                showResult(`请求错误: ${error.message}`, false);
+            }
+        }
+        
+        async function testRegisterEndpoint() {
+            try {
+                showResult('正在测试注册端点...');
+                
+                // 生成随机用户名，避免重复注册
+                const randomUsername = 'testuser' + Math.floor(Math.random() * 10000);
+                
+                const startTime = performance.now();
+                const response = await fetch(`${API_BASE_URL}/users/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        fullName: '测试用户',
+                        username: randomUsername,
+                        password: 'test123456'
+                    })
+                });
+                const endTime = performance.now();
+                const responseTime = Math.round(endTime - startTime);
+                
+                if (response.ok) {
+                    try {
+                        const data = await response.json();
+                        showResult(`请求成功！\n状态码: ${response.status}\n响应时间: ${responseTime}ms\n\n响应数据:\n${JSON.stringify(data, null, 2)}`);
+                    } catch (jsonError) {
+                        const text = await response.text();
+                        showResult(`请求成功但无法解析JSON响应！\n状态码: ${response.status}\n响应时间: ${responseTime}ms\n\n原始响应:\n${text}`);
+                    }
+                } else {
+                    showResult(`请求失败！\n状态码: ${response.status}\n响应时间: ${responseTime}ms`, false);
+                }
+            } catch (error) {
+                showResult(`请求错误: ${error.message}`, false);
+            }
+        }
+    </script>
+</body>
+</html>
